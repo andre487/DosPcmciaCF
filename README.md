@@ -33,7 +33,7 @@ Do not run on machines with unknown devices using these ranges.
 
 On failure press M to retry, Enter to skip, or Esc during input to cancel.
 Enter each value in hex without 0x, followed by Enter. Backspace edits.
-Example for one Monte Carlo, not portable defaults:
+Example values only. Verify the resources on your computer before use.
 
 | Field | Example |
 | --- | --- |
@@ -57,6 +57,7 @@ timing setup. Use BIOS defaults. No dependency on vendor drivers.
 `make test` builds the driver and tests CIS and volume parsing on the host.
 The DOS request interface was exercised in v86 with an emulated IDE disk
 substituted for the socket. This does not validate PCMCIA hardware.
+CompactFlash access was tested on a Fujitsu Monte Carlo.
 
 ## References
 
