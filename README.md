@@ -11,6 +11,8 @@ Run `sha256sum -c CFATA.SYS.sha256` in the download directory.
 
 To publish a release, push a tag such as `v1.0.0` on a tested commit from
 `main`. GitHub Actions runs `make test` and publishes both files on success.
+If the release already exists when the tag is pushed, the workflow attaches
+the files without changing the release notes or replacing existing assets.
 
 ## Build and boot
 
