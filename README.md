@@ -2,7 +2,7 @@
 
 CFATA.SYS is an experimental read-only DOS block driver for a CompactFlash
 card in a passive 16-bit PCMCIA adapter. MIT license. Requires a 386 or newer.
-Physical hardware validation is pending. Use a spare card and a separate boot disk.
+Use a spare card and a separate boot disk for initial testing.
 
 ## Build and boot
 
@@ -31,7 +31,8 @@ window in D000–DFFF, and a 16-port ATA window at 150 or 160.
 All-FF reads are a heuristic and cannot guarantee resources are unused.
 Do not run on machines with unknown devices using these ranges.
 
-On failure press M to retry, Enter to skip, or Esc during input to cancel.
+If detection fails, press M for manual setup or Enter to skip the driver.
+Esc during manual input skips the driver. Reboot before trying again.
 Enter each value in hex without 0x, followed by Enter. Backspace edits.
 Example values only. Verify the resources on your computer before use.
 
