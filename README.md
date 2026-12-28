@@ -18,6 +18,8 @@ DEVICE=A:\CFATA.SYS
 Insert the adapter before power-on. Remove other PC cards for initial testing.
 The driver can power and reset an unmapped socket to read the card information
 structure (CIS). Never swap a mounted card. Check the reported drive with DIR.
+On PD6729 only, an unpowered socket with only I/O window 0 enabled can
+be probed after disabling that window. A failed probe restores the mapping.
 Writes return a DOS write-protection error.
 
 ## Detection and manual setup
