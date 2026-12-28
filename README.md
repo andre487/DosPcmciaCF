@@ -4,6 +4,14 @@ CFATA.SYS is an experimental read-only DOS block driver for a CompactFlash
 card in a passive 16-bit PCMCIA adapter. MIT license. Requires a 386 or newer.
 Use a spare card and a separate boot disk for initial testing.
 
+## Releases
+
+Download `CFATA.SYS` and `CFATA.SYS.sha256` from [GitHub Releases](https://github.com/andre487/DosPcmciaCF/releases).
+Run `sha256sum -c CFATA.SYS.sha256` in the download directory.
+
+To publish a release, push a tag such as `v1.0.0` on a tested commit from
+`main`. GitHub Actions runs `make test` and publishes both files on success.
+
 ## Build and boot
 
 On Linux with GNU make, GCC supporting -m16 and GNU binutils for i386, run
