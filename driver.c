@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 #include "volume.h"
+#include "exca.h"
 
 extern u8 request[], stacktop[];
 extern u32 pci_port(void);
-static u16 port, io, page;
+extern u16 pci_command;
+static u16 port, io, page, pci;
 static u8 socket, sector[512], bpb[64];
 static u16 bpb_offset;
 static u32 start, count;
@@ -20,12 +22,12 @@ static void output(u16 p, u8 v)
 }
 static u8 reg(u8 r)
 {
-    output(port, socket*64+r);
+    output(port, exca_index(port==pci,socket,r));
     return input(port+1);
 }
 static void set(u8 r, u8 v)
 {
-    output(port, socket*64+r);
+    output(port, exca_index(port==pci,socket,r));
     output(port+1,v);
 }
 static void pair(u8 r, u16 v)
@@ -164,12 +166,24 @@ static int free_ports(void)
 
 static int probe(int automatic)
 {
+    print("\r\n socket "); hex(socket);
     u8 id=reg(0);
-    if ((id&0xc0)!=0x80 || !present() || (reg(6) & 0xdf)) return 0;
-    print(" socket "); hex(socket);
-    // Leave active mappings alone. Save every register we change.
+    if ((id&0xc0)!=0x80) { print(" invalid ID "); hex(id); return 0; }
+    u8 status=reg(1), maps=reg(6);
+    print(" status "); hex(status);
+    if ((status&12)!=12) { print(" empty"); return 0; }
+    int dormant=dormant_io(port==pci,status,maps);
+    if ((maps&0xdf) && !dormant) { print(" active maps "); hex(maps); return 0; }
+    u16 offset=0;
     u8 saved[22];
     for (int i=0;i<22;i++) if (i!=4) saved[i]=reg(i);
+    if (dormant) {
+        print(" inactive IO "); hex(saved[8]|(saved[9]<<8));
+        offset=reg(0x36)|(reg(0x37)<<8);
+        if ((reg(1)&0x4c)!=0x0c || reg(6)!=maps) return 0;
+        set(6,0);
+        if (reg(6)&0xdf) { set(6,maps); print(" window locked"); return 0; }
+    }
     set(5,0);
     set(3,0);
     set(2,0x10);
@@ -192,7 +206,11 @@ static int probe(int automatic)
     pair(0x14,0x4000|((-page)&0x3fff));
     set(6,1);
     int addr=ata_config();
-    if (addr<0) { print(" no ATA CIS"); goto fail; }
+    if (addr<0) {
+        print(" no ATA CIS at "); hex(page<<8);
+        print(" first bytes "); hex((cis(0)<<8)|cis(1));
+        goto fail;
+    }
     print(" ATA");
     if (automatic) io=0x150;
     while (!free_ports()) {
@@ -206,6 +224,7 @@ static int probe(int automatic)
     delay(2);
     set(3,0x60);
     set(7,2);
+    if (dormant) pair(0x36,0);
     pair(8,io);
     pair(10,io+15);
     set(6,0x41);
@@ -214,17 +233,19 @@ static int probe(int automatic)
     print(" ATA or FAT error");
 fail:
     if (cor>=0 && present()) configure(cor,old);
-    set(6,saved[6]);
+    set(6,0);
+    if (dormant) pair(0x36,offset);
     for (int i=7;i<22;i++) set(i,saved[i]);
     set(3,saved[3]);
     set(2,saved[2]);
+    set(6,saved[6]);
     set(5,saved[5]);
     return 0;
 }
 
 static int detect(void)
 {
-    u16 pci=pci_port();
+    pci=pci_port();
     u16 bases[]={pci,0x3e0,0x3e2};
     page=0xd0;
     io=0x150;
@@ -232,6 +253,7 @@ static int detect(void)
         port=bases[i];
         if (port<0x100 || port==0xffff || (pci && i>0)) continue;
         print("\r\nCFATA ExCA "); hex(port);
+        if (pci) { print(" PCI command "); hex(pci_command); }
         for (socket=0;socket<2;socket++) if (probe(1)) return 1;
     }
     for (;;) {

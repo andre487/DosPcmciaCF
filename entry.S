@@ -64,6 +64,8 @@ request: .space 30
 
 # PCI BIOS: first Cirrus PD6729, I/O decoding enabled, BAR0.
 .code16gcc
+.global pci_command
+pci_command: .word 0
 .global pci_port
 pci_port:
 pushad
@@ -84,6 +86,7 @@ int 0x1a
 jc absent
 test cl,1
 jz absent
+mov [pci_command],cx
 mov ax,0xb10a
 mov di,0x10
 int 0x1a

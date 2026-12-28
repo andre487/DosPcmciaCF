@@ -2,7 +2,15 @@
 
 CFATA.SYS is an experimental read-only DOS block driver for a CompactFlash
 card in a passive 16-bit PCMCIA adapter. MIT license. Requires a 386 or newer.
-Physical hardware validation is pending. Use a spare card and a separate boot disk.
+Use a spare card and a separate boot disk for initial testing.
+
+## Releases
+
+Download `CFATA.SYS` and `CFATA.SYS.sha256` from [GitHub Releases](https://github.com/andre487/DosPcmciaCF/releases).
+Run `sha256sum -c CFATA.SYS.sha256` in the download directory.
+
+To publish a release, push a tag such as `v1.0.0` on a tested commit from
+`main`. GitHub Actions runs `make test` and publishes both files on success.
 
 ## Build and boot
 
@@ -18,6 +26,8 @@ DEVICE=A:\CFATA.SYS
 Insert the adapter before power-on. Remove other PC cards for initial testing.
 The driver can power and reset an unmapped socket to read the card information
 structure (CIS). Never swap a mounted card. Check the reported drive with DIR.
+On PD6729 only, an unpowered socket with only I/O window 0 enabled can
+be probed after disabling that window. A failed probe restores the mapping.
 Writes return a DOS write-protection error.
 
 ## Detection and manual setup
@@ -29,9 +39,10 @@ window in D000–DFFF, and a 16-port ATA window at 150 or 160.
 All-FF reads are a heuristic and cannot guarantee resources are unused.
 Do not run on machines with unknown devices using these ranges.
 
-On failure press M to retry, Enter to skip, or Esc during input to cancel.
+If detection fails, press M for manual setup or Enter to skip the driver.
+Esc during manual input skips the driver. Reboot before trying again.
 Enter each value in hex without 0x, followed by Enter. Backspace edits.
-Example for one Monte Carlo, not portable defaults:
+Example values only. Verify the resources on your computer before use.
 
 | Field | Example |
 | --- | --- |
@@ -55,6 +66,7 @@ timing setup. Use BIOS defaults. No dependency on vendor drivers.
 `make test` builds the driver and tests CIS and volume parsing on the host.
 The DOS request interface was exercised in v86 with an emulated IDE disk
 substituted for the socket. This does not validate PCMCIA hardware.
+CompactFlash access was tested on a Fujitsu Monte Carlo.
 
 ## References
 
